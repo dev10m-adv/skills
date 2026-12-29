@@ -5,7 +5,7 @@ description: Audit one feature of a codebase against Clean Architecture and sepa
 
 # Feature audit
 
-Version: 0.2
+Version: 0.3
 
 Compare one feature with the standard below. Report the differences, with proof.
 
@@ -67,6 +67,7 @@ that role.
 
 | Role | Layer | Responsible for | Not responsible for |
 |---|---|---|---|
+| **View** (screen, UI component) | Presentation | Shows state, reports user actions, owns short-lived visual detail | Business rules, data access, creating external dependencies |
 | **Controller** (also view model, presenter) | Presentation | Receives user actions, calls use cases, holds screen state | Business rules, data access, creating external dependencies |
 | **Use case** | Domain | One business action: applies the rules and coordinates repositories and services through interfaces | Screens, storage details, knowing who called it |
 | **Repository** | Interface in domain, implementation in data | Reading and saving domain objects; hides where the data lives | Business decisions, screen state, exposing storage types |
@@ -85,13 +86,17 @@ Rules:
 - **R1 Must.** A class plays one role and has one reason to change. Keep
   related responsibilities together. Do not split a cohesive class merely to
   satisfy a rule, reduce its size or create additional abstractions.
-- **R2 Must.** A business rule lives in one place, in domain.
+- **R2 Must.** A business rule lives in one place, in domain. A screen may
+  check input early to help the user, but domain still enforces the rule.
 - **R3 Default.** A controller calls use cases. Calling a repository
   interface directly is fine for a plain read with no rule in it.
 - **R4 Default.** Use cases do not call each other in long chains. Move the
   shared rule into a domain service or entity.
 - **R5 Default.** Add an interface at a layer boundary or where a test needs
   one, not everywhere.
+
+If the feature has a UI, also apply the rules in
+[references/ui.md](references/ui.md).
 
 Examples for R1, R2 and R3:
 [references/roles-and-state.md](references/roles-and-state.md)
@@ -145,7 +150,22 @@ Examples for S1 and S2:
 Examples for I1, I2 and I3:
 [references/dependency-injection.md](references/dependency-injection.md)
 
-## 5. Scope
+## 5. Testability
+
+- **T1 Must.** Each component can be tested without starting the whole
+  application or unrelated features.
+  - Domain: without UI, with control over everything the result depends on,
+    including time and randomness.
+  - Data: with controlled dependencies, or in integration tests with real
+    infrastructure.
+  - Controllers: without rendering the application.
+  - Screens and UI components: rendered alone in a minimal test environment,
+    with their dependencies passed in.
+
+  A plain value or callback is often enough; this rule does not ask for new
+  interfaces. A missing test alone does not break it.
+
+## 6. Scope
 
 1. Audit one feature: something a user or a caller can do, from its entry
    point to its storage or outside call.
@@ -156,7 +176,7 @@ Examples for I1, I2 and I3:
 4. If the feature is too big to read in full, split it.
 5. Do not change code. Do not recommend removing a feature to satisfy a rule.
 
-## 6. Evidence
+## 7. Evidence
 
 - **E1.** Each finding names the rule, the file and line, what the code does,
   and the effect. If a proven problem fits no rule, report it and write "no
@@ -170,6 +190,11 @@ Examples for I1, I2 and I3:
 - **E6.** An empty search proves nothing until the same search finds a known
   case.
 - **E7.** Keep secrets and personal data out of the report.
+- **E8.** Report one cause once, under the rule closest to it, and list the
+  places it affects. Suggest the fix at the shared cause and name the callers
+  it touches.
+- **E9.** For each fix, name the behaviour that must not change and the test
+  that protects it, or say that there is none.
 
 Severity follows the effect, not the rule:
 
@@ -177,7 +202,7 @@ Severity follows the effect, not the rule:
 - **Medium:** makes change or testing clearly harder, or bugs likely. Say how.
 - **Low:** breaks a rule with no real effect today.
 
-## 7. Report
+## 8. Report
 
     # Audit: <feature>
     Date, version of the code, version of this skill
@@ -185,7 +210,8 @@ Severity follows the effect, not the rule:
     ## Scope             entry points, files, out of scope
     ## Flow              one line per step, with its layer and role
     ## Findings          rule, severity, file:line, how known, effect,
-                         smallest fix, how to check the fix
+                         smallest fix, how to check the fix, what must
+                         not change
     ## Checked and fine
     ## Needs checking
     ## Outside this audit
@@ -193,7 +219,7 @@ Severity follows the effect, not the rule:
     ## Skill feedback    where this skill gave no answer, an unclear one or a
                          wrong one: what happened, not a new rule. Or "none"
 
-## 8. After the report
+## 9. After the report
 
 When the report is finished, follow [maintenance/README.md](maintenance/README.md)
 for its "Skill feedback". Never change this skill without the user's approval.

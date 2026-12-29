@@ -11,7 +11,7 @@ from an audited project goes into it.
 |---|---|
 | `candidates.md` | Proposed changes and their status. None of them is a rule |
 | `history.md` | Approved changes, by version |
-| `cases/` | Validation cases. Create it with the first real case |
+| `cases/` | Validation cases and their expected results |
 
 ## Always
 

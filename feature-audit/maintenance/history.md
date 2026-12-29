@@ -2,6 +2,17 @@
 
 Newest first. For each version: what changed, why, and how it was validated.
 
+## 0.3 (2026-12-29)
+
+- Added T1 (independent testability), E8 (one cause, one finding), E9
+  (behaviour a fix must keep), a view role, and rules for screens in
+  `references/ui.md`. R2 now covers early input checks.
+- Why: the user asked for independent testability, and a review of earlier
+  coding standards showed the other gaps.
+- Validated with the two made-up cases in `cases/`, one run each by a fresh
+  agent. All expected results were met. U2 and U5 have no case that breaks
+  them. Not yet used in a real audit.
+
 ## 0.2 (2026-12-29)
 
 - The skills repository is the source of truth. Approved changes are
