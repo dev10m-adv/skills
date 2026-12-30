@@ -5,7 +5,7 @@ description: Audit one feature of a codebase against Clean Architecture and sepa
 
 # Feature audit
 
-Version: 0.3
+Version: 0.4
 
 Compare one feature with the standard below. Report the differences, with proof.
 
@@ -86,14 +86,19 @@ Rules:
 - **R1 Must.** A class plays one role and has one reason to change. Keep
   related responsibilities together. Do not split a cohesive class merely to
   satisfy a rule, reduce its size or create additional abstractions.
-- **R2 Must.** A business rule lives in one place, in domain. A screen may
-  check input early to help the user, but domain still enforces the rule.
+- **R2 Must.** A business rule lives in one place, in domain. This includes
+  rules that decide which choices the user is offered or which step comes
+  next: the screen shows the answer, domain gives it. A screen may check input
+  early to help the user, but domain still enforces the rule.
 - **R3 Default.** A controller calls use cases. Calling a repository
   interface directly is fine for a plain read with no rule in it.
 - **R4 Default.** Use cases do not call each other in long chains. Move the
   shared rule into a domain service or entity.
 - **R5 Default.** Add an interface at a layer boundary or where a test needs
   one, not everywhere.
+- **R6 Must.** Code never makes up a value that others will take as real, such
+  as an identifier, a date or an amount. When it is missing, the code fails or
+  says that it is unknown. A documented default is fine.
 
 If the feature has a UI, also apply the rules in
 [references/ui.md](references/ui.md).
@@ -122,7 +127,8 @@ interface.
   not stored and kept in sync by hand. A cache is fine when something clearly
   says when it is out of date.
 - **S3 Must.** The owner cleans up what it starts: timers, subscriptions,
-  listeners and background work.
+  listeners and background work. This includes temporary resources when a
+  later step fails, such as files, reservations and secrets held in memory.
 - **S4 Must.** Changeable state is not global or hidden in static fields.
 
 Examples for S1 and S2:

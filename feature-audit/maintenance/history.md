@@ -2,6 +2,18 @@
 
 Newest first. For each version: what changed, why, and how it was validated.
 
+## 0.4 (2026-12-30)
+
+- R2 now names the rules that decide which choices are offered and which step
+  comes next. S3 now covers temporary resources when a later step fails.
+  Added R6 (no made-up values).
+- Why: a real audit missed one problem of each kind. The user's later
+  questions found them.
+- Validated with `cases/permits.md`, one run each by a fresh agent. The 0.3
+  text accepted the copied limits, and found the other two only as "no rule".
+  The new text met all expected results, also on the older cases. The lessons
+  come from one project.
+
 ## 0.3 (2026-12-29)
 
 - Added T1 (independent testability), E8 (one cause, one finding), E9
